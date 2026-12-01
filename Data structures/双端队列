@@ -1,0 +1,104 @@
+#include <stdio.h>
+
+#define MAX_SIZE 5
+
+typedef struct {
+    int data[MAX_SIZE];
+    int front;
+    int size;
+} Deque;
+
+void InitDeque(Deque* d) {
+    d->front = 0;
+    d->size = 0;
+}
+
+int PushFront(Deque* d, int value) {
+    // TODO 1：队满返回0
+    if(d->size == MAX_SIZE){
+        return 0;
+    }
+    // TODO 2：front 循环向左移动
+    d->front = (d->front - 1 + MAX_SIZE) % MAX_SIZE;
+    // TODO 3：存入 value，size 加一
+    d->data[d->front] = value;
+    d->size++;
+    
+    return 1;
+}
+
+int PushBack(Deque* d, int value) {
+    // TODO 4：队满返回0
+    if(d->size == MAX_SIZE){
+        return 0;
+    }
+    // TODO 5：计算队尾插入位置
+    int pos = (d->front + d->size) % MAX_SIZE;
+    // TODO 6：存入 value，size 加一
+    d->data[pos] = value;
+    d->size++;
+    
+    return 1;
+}
+
+int PopFront(Deque* d, int* value) {
+    // TODO 7：队空返回0
+    if(d->size == 0){
+        return 0;
+    }
+    // TODO 8：取出队头元素
+    *value = d->data[d->front];
+    // TODO 9：front 向右移动，size 减一
+    d->front = (d->front + 1) % MAX_SIZE;
+    d->size--;
+    
+    return 1;
+}
+
+int PopBack(Deque* d, int* value) {
+    // TODO 10：队空返回0
+    if(d->size == 0){
+        return 0;
+    }
+    // TODO 11：计算队尾元素位置
+    int pos = (d->front + d->size - 1) % MAX_SIZE;
+    // TODO 12：取出队尾元素，size 减一
+    *value = d->data[pos];
+    d->size--;
+    
+    return 1;
+}
+
+//打印队列
+void Print(Deque* d){
+    printf("队列：\n");
+    
+    for(int i = 0; i < d->size; i++){
+        int pos = (d->front + i) % MAX_SIZE;
+        printf("%d ", d->data[pos]);
+    }
+    
+    printf("\n");
+}
+
+int main(void) {
+    Deque d;
+    InitDeque(&d);
+
+    PushBack(&d, 10);
+    PushBack(&d, 20);
+    PushFront(&d, 5);
+    Print(&d);
+    
+    int x;
+
+    PopFront(&d, &x);
+    printf("删除的队首为：%d\n", x);
+    Print(&d);
+
+    PopBack(&d, &x);
+    printf("删除的队尾为：%d\n", x);
+    Print(&d);
+
+    return 0;
+}
