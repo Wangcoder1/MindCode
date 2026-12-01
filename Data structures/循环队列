@@ -1,0 +1,72 @@
+#include <stdio.h>
+
+#define MAX_SIZE 5
+
+typedef struct {
+    int data[MAX_SIZE];
+    int front;
+    int rear;
+} Queue;
+
+void InitQueue(Queue* q) {
+    q->front = 0;
+    q->rear = 0;
+}
+
+int IsEmpty(Queue* q) {
+    return q->front == q->rear;
+}
+
+int IsFull(Queue* q) {
+    // TODO 1：判断 rear 的下一个位置是否为 front
+    return ((q->rear + 1) % MAX_SIZE) + 1 == q->front;
+}
+
+// 成功返回1，失败返回0
+int EnQueue(Queue* q, int value) {
+    // TODO 2：判断队列是否已满
+    if(IsFull(q)){
+        return 0;
+    }
+    // TODO 3：把 value 存入 data[rear]
+    q->data[q->rear] = value;
+    // TODO 4：使用 % 让 rear 循环移动
+    q->rear = (q->rear +1) % MAX_SIZE;
+    return 1;
+}
+
+// 成功返回1，失败返回0
+int DeQueue(Queue* q, int* value) {
+    // TODO 5：判断队列是否为空
+    if(IsEmpty(q)){
+        return 0;
+    }
+    // TODO 6：把队头元素保存到 *value
+    *value = q->data[q->front];
+    // TODO 7：使用 % 让 front 循环移动
+    q->front = (q->front + 1) % MAX_SIZE;
+    return 1;
+}
+
+int main(void) {
+    Queue q;
+    InitQueue(&q);
+
+    EnQueue(&q, 10);
+    EnQueue(&q, 20);
+    EnQueue(&q, 30);
+    EnQueue(&q, 40);
+
+    int x;
+
+    DeQueue(&q, &x);
+    DeQueue(&q, &x);
+
+    EnQueue(&q, 50);
+    EnQueue(&q, 60);
+
+    printf("front = %d\n", q.front);
+    printf("rear = %d\n", q.rear);
+
+    return 0;
+}
