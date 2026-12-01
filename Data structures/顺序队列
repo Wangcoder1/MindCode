@@ -1,0 +1,66 @@
+#include <stdio.h>
+
+#define MAX_SIZE 5
+
+typedef struct {
+    int data[MAX_SIZE];
+    int front;
+    int rear;
+} Queue;
+
+void InitQueue(Queue* q) {
+    q->front = 0;
+    q->rear = 0;
+}
+
+// 入队：成功返回1，失败返回0
+int EnQueue(Queue* q, int value) {
+    // TODO 1：判断 rear 是否到达 MAX_SIZE
+    if(q->rear == MAX_SIZE){
+        return 0;
+    }
+    // TODO 2：将 value 存入 data[rear]
+    q->data[q->rear] = value;
+    // TODO 3：rear 后移一格
+    q->rear++;
+    
+    return 1;
+}
+
+// 出队：成功返回1，失败返回0
+int DeQueue(Queue* q, int* value) {
+    // TODO 4：判断队列是否为空
+    if(q->front == q->rear){
+        return 0;
+    }
+    // TODO 5：把队头元素保存到 *value
+    *value = q->data[q->front];
+    // TODO 6：front 后移一格
+    q->front++;
+    
+    return 1;
+}
+
+int main(void) {
+    Queue q;
+    InitQueue(&q);
+
+    EnQueue(&q, 10);
+    EnQueue(&q, 20);
+    EnQueue(&q, 30);
+
+    int x;
+
+    if (DeQueue(&q, &x)) {
+        printf("第一次出队：%d\n", x);
+    }
+
+    if (DeQueue(&q, &x)) {
+        printf("第二次出队：%d\n", x);
+    }
+
+    printf("front = %d\n", q.front);
+    printf("rear = %d\n", q.rear);
+
+    return 0;
+}
