@@ -1,0 +1,109 @@
+#include<stdio.h>
+#include<stdlib.h>
+
+#define MAX_SIZE 100;
+
+typedef struct TreeNode {
+	int data;
+	struct TreeNode* left;
+	struct TreeNode* right;
+}TreeNode;
+
+//创建结点
+TreeNode* CreateNode(int value) {
+	TreeNode* node = (TreeNode*)malloc(sizeof(TreeNode));
+	if (node == NULL) {
+		return NULL;
+	}
+
+	node->data = value;
+	node->left = NULL;
+	node->right = NULL;
+
+	return node;
+}
+
+//前序：根 左 右
+void PreOrder(TreeNode* root) {
+	if (root == NULL) {
+		return;
+	}
+
+	printf("%d ", root->data);
+    PreOrder(root->left);
+	PreOrder(root->right);
+}
+
+//中序：左 根 右
+void InOrder(TreeNode* root) {
+	if (root == NULL) {
+		return;
+	}
+
+	InOrder(root->left);
+	printf("%d ", root->data);
+	InOrder(root->right);
+}
+
+//后序：左 右 根
+void PostOrder(TreeNode* root) {
+	if (root == NULL) {
+		return;
+	}
+
+	PostOrder(root->left);
+	PostOrder(root->right);
+	printf("%d ", root->data);
+}
+
+//释放整棵树
+void FreeTree(TreeNode* root) {
+	if (root == NULL) {
+		return;
+	}
+	FreeTree(root->left);
+	FreeTree(root->right);
+	free(root);
+}
+
+int main(void) {
+	TreeNode* root = CreateNode(10);
+	TreeNode* n5 = CreateNode(5);
+	TreeNode* n20 = CreateNode(20);
+	TreeNode* n3 = CreateNode(3);
+	TreeNode* n7 = CreateNode(7);
+
+	if (root == NULL || n5 == NULL ||
+		n20 == NULL || n3 == NULL ||
+		n7 == NULL) {
+		free(root);
+		free(n5);
+		free(n20);
+		free(n3);
+		free(n7);
+
+		printf("内存申请失败\n");
+		return 1;
+	}
+
+	root->left = n5;
+	root->right = n20;
+	n5->left = n3;
+	n5->right = n7;
+
+	printf("前序：");
+	PreOrder(root);
+	printf("\n");
+
+	printf("中序：");
+	InOrder(root);
+	printf("\n");
+
+	printf("后序：");
+	PostOrder(root);
+	printf("\n");
+
+	FreeTree(root);
+
+	return 0;
+}
