@@ -1,150 +1,155 @@
-#include<stdio.h>
-#include<stdlib.h>
+
+#include <stdio.h>
+#include <stdlib.h>
 
 typedef struct BTNode {
-	int data;
-	struct BTNode* left;
-	struct BTNode* right;
-}BTNode;
+    int data;
+    struct BTNode* left;
+    struct BTNode* right;
+} BTNode;
 
 typedef struct {
-	BTNode* root;
-}BST;
+    BTNode* root;
+} BST;
 
-//创造结点
+// 创建结点
 BTNode* CreateNode(int value) {
-	BTNode* node = (BTNode*)malloc(sizeof(BTNode));
-	if (node == NULL) {
-		return NULL;
-	}
+    BTNode* node = (BTNode*)malloc(sizeof(BTNode));
 
-	node->data = value;
-	node->left = NULL;
-	node->right = NULL;
-	return node;
+    if (node == NULL) {
+        return NULL;
+    }
+
+    node->data = value;
+    node->left = NULL;
+    node->right = NULL;
+
+    return node;
 }
 
-//初始化BST
+// 初始化 BST
 void InitBST(BST* bst) {
-	bst->root = NULL;
+    bst->root = NULL;
 }
 
-//插入
+// 插入
 int Insert(BST* bst, int value) {
-	BTNode* pre = NULL;
-	BTNode* cur = bst->root;
+    BTNode* pre = NULL;
+    BTNode* cur = bst->root;
 
-	while (cur != NULL) {
-		if (value == cur->data){
-			return 1;
-		}
+    while (cur != NULL) {
+        if (value == cur->data) {
+            return 1;
+        }
+
         pre = cur;
-		if (value < cur->data) {
-			cur = cur->left;
-		}
-		else{
-			cur = cur->right;
-		}
-	}
 
-	BTNode* node = CreateNode(value);
-	if (node == NULL) {
-		return 0;
-	}
+        if (value < cur->data) {
+            cur = cur->left;
+        } else {
+            cur = cur->right;
+        }
+    }
 
-	if (pre == NULL) {
-		bst->root = node;
-	}
-	else if (value < pre->data) {
-		pre->left = node;
-	}
-	else if (value > pre->data) {
-		pre->right = node;
-	}
+    BTNode* node = CreateNode(value);
 
-	return 1;
+    if (node == NULL) {
+        return 0;
+    }
+
+    if (pre == NULL) {
+        bst->root = node;
+    } else if (value < pre->data) {
+        pre->left = node;
+    } else {
+        pre->right = node;
+    }
+
+    return 1;
 }
 
-//搜索
+// 搜索
 BTNode* Search(BTNode* root, int value) {
-	BTNode* cur = root;
-	while (cur != NULL) {
-		if (value < cur->data) {
-			cur = cur->left;
-		}
-		else if (value > root->data) {
-			cur = cur->right;
-		}
-		else {
-			return cur;
-		}
-	}
+    BTNode* cur = root;
 
-	return NULL;
+    while (cur != NULL) {
+        if (value < cur->data) {
+            cur = cur->left;
+        } else if (value > cur->data) {
+            cur = cur->right;
+        } else {
+            return cur;
+        }
+    }
+
+    return NULL;
 }
 
-//中序遍历
+// 中序遍历
 void InOrder(BTNode* root) {
-	if (root == NULL) {
-		return;
-	}
+    if (root == NULL) {
+        return;
+    }
 
-	InOrder(root->left);
-	printf("%d ", root->data);
-	InOrder(root->right);
+    InOrder(root->left);
+    printf("%d ", root->data);
+    InOrder(root->right);
 }
 
-//释放树
+// 释放树
 void FreeTree(BTNode* root) {
-	if (root == NULL) {
-		return;
-	}
+    if (root == NULL) {
+        return;
+    }
 
-	FreeTree(root->left);
-	FreeTree(root->right);
-	free(root);
+    FreeTree(root->left);
+    FreeTree(root->right);
+    free(root);
 }
 
-int main() {
-	BST bst;
-	InitBST(&bst);
-	
-	int nums[] = { 8, 4, 12, 2, 6, 10, 15 };
-	int n = sizeof(nums) / sizeof(nums[0]);
+int main(void) {
+    BST bst;
+    InitBST(&bst);
 
-	for (int i = 0; i < n; i++) {
-		while (!Insert(&bst, nums[i])) {
-			printf("插入失败\n");
-			FreeTree(bst.root);
-			return 1;
-		}
-	}
+    int nums[] = {8, 4, 12, 2, 6, 10, 15};
+    int n = sizeof(nums) / sizeof(nums[0]);
 
-	printf("初始BST(中序)：\n");
-	InOrder(bst.root);
-	printf("\n");
+    // 依次插入
+    for (int i = 0; i < n; i++) {
+        if (!Insert(&bst, nums[i])) {
+            printf("插入失败\n");
+            FreeTree(bst.root);
+            return 1;
+        }
+    }
 
-	BTNode* result = Search(bst.root, 10);
+    printf("初始 BST（中序）：\n");
+    InOrder(bst.root);
+    printf("\n");
 
-	if (!result == NULL) {
-		printf("找到：%d\n", result->data);
-	}
-	else {
-		printf("没找到\n");
-	}
+    // 搜索 10
+    BTNode* result = Search(bst.root, 10);
 
-	if (!Insert(&bst, 5)) {
-		printf("插入失败\n");
-		FreeTree(bst.root);
-		return 1;
-	}
+    if (result != NULL) {
+        printf("找到：%d\n", result->data);
+    } else {
+        printf("没找到\n");
+    }
 
-	printf("插入 5 后（中序）：");
-	InOrder(bst.root);
-	printf("\n");
+    // 插入 5
+    if (!Insert(&bst, 5)) {
+        printf("插入失败\n");
+        FreeTree(bst.root);
+        return 1;
+    }
 
-	FreeTree(bst.root);
-	bst.root = NULL;
+    printf("插入 5 后（中序）：\n");
+    InOrder(bst.root);
+    printf("\n");
 
-	return 0;
+    // 释放整棵树
+    FreeTree(bst.root);
+    bst.root = NULL;
+
+    return 0;
 }
