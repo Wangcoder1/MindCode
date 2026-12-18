@@ -1,0 +1,236 @@
+#include<stdio.h>
+#include <stdlib.h>
+
+typedef struct BTNode {
+	int data;
+	struct BTNode* left;
+	struct BTNode* right;
+}BTNode;
+
+typedef struct {
+	BTNode* root;
+}BST;
+
+//创建结点
+BTNode* CreateNode(int value){
+	BTNode* node = (BTNode*)malloc(sizeof(BTNode));
+	if (node == NULL) {
+		return NULL;
+	}
+
+	node->data = value;
+	node->left = NULL;
+	node->right = NULL;
+
+	return node;
+}
+
+//初始化BST
+void InitBST(BST* bst) {
+	bst->root = NULL;
+}
+
+//插入
+int Insert(BST* bst, int value) {
+	BTNode* pre = NULL;
+	BTNode* cur = bst->root;
+
+	while (cur != NULL) {
+		if (value == cur->data) {
+			return 1;
+		}
+		
+		pre = cur;
+		
+		if (value < cur->data) {
+			cur = cur->left;
+		}
+		else {
+			cur = cur->right;
+		}
+	}
+
+	BTNode* node = CreateNode(value);
+	
+	if (node == NULL) {
+		return 0;
+	}
+
+	if (pre == NULL) {
+		bst->root = node;
+	}
+	else if (value < pre->data) {
+		pre->left = node;
+	}
+	else {
+		pre->right = node;
+	}
+
+	return 1;
+}
+
+//查找
+BTNode* Search(BTNode* root, int value) {
+	BTNode* cur = root;
+
+	while (cur != NULL) {
+		if (value < cur->data) {
+			cur = cur->left;
+		}
+		else if (value > cur->data) {
+			cur = cur->right;
+		}
+		else {
+			return cur;
+		}
+	}
+    return NULL;
+}
+//删除
+int Remove(BST* bst, int value) {
+	//判断是否为空树
+	if (bst->root == NULL) {
+		return 0;
+	}
+
+	BTNode* pre = NULL;
+	BTNode* cur = bst->root;
+
+	//1.查待删除点
+	while (cur != NULL) {
+		if (value == cur->data) {
+			break;
+		}
+		
+		pre = cur;
+		
+		if (value < cur->data) {
+			cur = cur->left;
+		}
+		else {
+			cur = cur->right;
+		}
+	}
+
+	//2.没找到
+	if (cur == NULL) {
+		return 0;
+	}
+    
+	//3.结点有0个或1个孩子
+	if (cur->left == NULL || cur->right == NULL) {
+		BTNode* child;
+		if (cur->left != NULL) {
+			child = cur->left;
+		}
+		else {
+			child = cur->right;
+		}
+
+		//删除的不是根结点
+		if (cur != bst->root) {
+			if (pre->left == cur) {
+				pre->left = child;
+			}
+			else {
+				pre->right = child;
+			}
+		}
+		else {
+			//删除的是根结点
+			bst->root = child;
+		}
+		free(cur);
+	}
+
+	//4.结点有两个孩子
+	else {
+		//找右子树中的最小结点
+		BTNode* temp = cur->right;
+		while (temp->left != NULL) {
+			temp = temp->left;
+		}
+
+		//保存他的值
+		int val = temp->data;
+
+		//递归删除原来的后极结点
+		Remove(bst, val);
+
+		//用后继值替换当前结点的值
+		cur->data = val;
+	}
+
+	return 1;
+}
+//中序遍历
+void InOrder(BTNode* root) {
+	if (root == NULL) {
+		return;
+	}
+
+	InOrder(root->left);
+	printf("%d ", root->data);
+	InOrder(root->right);
+}
+
+//释放整棵树
+void FreeTree(BTNode* root) {
+	if (root == NULL) {
+		return;
+	}
+
+	FreeTree(root->left);
+	FreeTree(root->right);
+
+	free(root);
+}
+
+int main(void) {
+	BST bst;
+	InitBST(&bst);
+
+	int nums[] = { 8, 4, 12, 2, 6, 10, 15 };
+	int n = sizeof(nums) / sizeof(nums[0]);
+
+	//创建BST
+	for (int i = 0; i < n; i++) {
+		if (!Insert(&bst, nums[i])) {
+			printf("插入失败\n");
+			FreeTree(bst.root);
+			return 1;
+		}
+	}
+	printf("初始BST：\n");
+	InOrder(bst.root);
+	printf("\n");
+
+
+	//第一种：删除叶子节点2
+	Remove(&bst, 2);
+	printf("删除叶子节点2后：");
+	InOrder(bst.root);
+	printf("\n");
+
+	//第二种：删除只有一个孩子的节点4
+	Remove(&bst, 4);
+	printf("删除叶子节点4后：");
+	InOrder(bst.root);
+	printf("\n");
+
+	//第三种：删除有两个孩子的节点8
+	Remove(&bst, 8);
+	printf("删除叶子节点8后：");
+	InOrder(bst.root);
+	printf("\n");
+
+	//检查结点8是否还存在
+	if (Search(bst.root, 8) == NULL) {
+		printf("结点8已经删除\n");
+	}
+
+	FreeTree(bst.root);
+	bst.root = NULL;
+
+	return 0;
+}
